@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Objetivo
+
+IA construida desde cero en Python como proyecto de aprendizaje. El usuario es el supervisor y Claude programa, pero la meta principal es que el usuario **entienda todo**, no solo que funcione. Ante la duda entre código compacto y código claro, gana el claro. Responder siempre en español.
+
+## Reglas de trabajo
+
+1. **Antes de cada paso:** explicar el plan en palabras sencillas y **esperar la aprobación** del usuario. No escribir código del paso antes de eso.
+2. **Después de cada paso:** explicar el código como si fuera la primera vez que lo ve. Usar ejemplos con números reales para forward, pérdida, backpropagation y atención, no solo fórmulas.
+3. **Al final de cada paso:** hacer 2 o 3 preguntas cortas para comprobar que entendió.
+4. **Antes de cualquier entrenamiento largo:** estimar cuánto tardará en este PC, midiendo unas pocas iteraciones reales.
+5. Usar el entorno virtual `.venv` y escribir los comentarios del código en español.
+6. Al terminar cada paso: actualizar la sección **Progreso** de este archivo y hacer commit.
+
+## Plan
+
+### Proyecto 1: Reconocedor de dígitos (`proyecto1_digitos/`)
+
+1. Red neuronal solo con NumPy (sin librerías de IA) que aprenda XOR.
+2. Ampliarla para entrenar con MNIST. Meta: más de 96 % de precisión en el set de prueba. Guardar los pesos en un archivo.
+3. Ventana con Pygame: se dibuja un número con el mouse y la red dice cuál es y con qué confianza.
+
+### Proyecto 2: Mini GPT con PyTorch (`proyecto2_minigpt/`, al terminar el 1)
+
+1. Tokenizador BPE propio, entrenado con texto en español.
+2. Transformer: embeddings, self-attention causal, bloques transformer y layer norm. Configuración base: 4 capas, 4 cabezas, embedding 256, contexto 128 (reducirla si tarda demasiado).
+3. Entrenamiento con un libro en español de dominio público (por ejemplo, Don Quijote de Project Gutenberg), con checkpoints para pausar y reanudar.
+4. Generación de texto y chat en consola.
+
+Inspiración en C++, solo como referencia: [red de dígitos](https://github.com/danielblazquez916/neural-network-cpp) y [mini GPT](https://github.com/danielblazquez916/mini-gpt-cpp).
+
+## Entorno
+
+- Windows, Python 3.13, Ryzen 7 8845HS (8 núcleos), 16 GB de RAM (unos 13,8 utilizables). La gráfica es integrada (Radeon 780M), sin CUDA: **todo se entrena en CPU**.
+- El proyecto está fuera de OneDrive a propósito; no moverlo ahí.
+- `data/`, `checkpoints/` y los modelos de PyTorch (`*.pt`, `*.pth`) están excluidos de Git.
+
+Comandos desde la raíz, en PowerShell (no hace falta activar el entorno):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt   # instalar dependencias
+.\.venv\Scripts\python.exe ruta\al\script.py                     # ejecutar un script
+```
+
+Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada una solo cuando el paso la necesite.
+
+## Progreso
+
+- [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
+- [ ] Proyecto 1, Paso 1: XOR (pendiente de aprobar el plan)
+- [ ] Proyecto 1, Paso 2: MNIST
+- [ ] Proyecto 1, Paso 3: Ventana con Pygame
+- [ ] Proyecto 2, Paso 1: Tokenizador BPE
+- [ ] Proyecto 2, Paso 2: Transformer
+- [ ] Proyecto 2, Paso 3: Entrenamiento
+- [ ] Proyecto 2, Paso 4: Generación y chat

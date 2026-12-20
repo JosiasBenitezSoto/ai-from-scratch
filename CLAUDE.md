@@ -42,15 +42,20 @@ Comandos desde la raíz, en PowerShell (no hace falta activar el entorno):
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt   # instalar dependencias
-.\.venv\Scripts\python.exe ruta\al\script.py                     # ejecutar un script
+.\.venv\Scripts\python.exe proyecto1_digitos\xor.py         # entrenar XOR (1 s)
+.\.venv\Scripts\python.exe proyecto1_digitos\comprobar_gradientes.py   # ejecutar tras cambiar red.py
 ```
 
 Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada una solo cuando el paso la necesite.
 
+## Arquitectura
+
+`proyecto1_digitos/red.py` contiene la red y los demás scripts la importan. Cada fila es un ejemplo y cada columna una neurona. `backward` usa las salidas que guardó el último `forward`, y su `delta` inicial (`predicción - correcto`) solo vale para sigmoide con entropía cruzada: si cambia la salida o la pérdida, hay que revisarlo.
+
 ## Progreso
 
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
-- [ ] Proyecto 1, Paso 1: XOR (pendiente de aprobar el plan)
+- [x] Proyecto 1, Paso 1: XOR (red 2-4-1, pérdida final 0,0024 en 5000 vueltas)
 - [ ] Proyecto 1, Paso 2: MNIST
 - [ ] Proyecto 1, Paso 3: Ventana con Pygame
 - [ ] Proyecto 2, Paso 1: Tokenizador BPE

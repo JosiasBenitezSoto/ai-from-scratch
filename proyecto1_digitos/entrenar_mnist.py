@@ -10,12 +10,14 @@ from pathlib import Path
 import numpy as np
 
 from datos import cargar_mnist
+from dibujo import crear_unos
 from red import RedNeuronal, perdida_softmax, softmax
 
 TAMANOS = [784, 128, 10]
 EPOCAS = 10  # una época = ver todas las imágenes de entrenamiento una vez
 LOTE = 64  # imágenes que mira antes de cada ajuste
 TASA = 0.5
+UNOS_EXTRA = 3000  # unos con rayita y base, que casi no hay en MNIST
 ARCHIVO_PESOS = Path(__file__).resolve().parent / "pesos_mnist.npz"
 
 
@@ -73,7 +75,13 @@ if __name__ == "__main__":
         estimar(X, digitos)
         sys.exit()
 
+    X = np.concatenate([X, crear_unos(UNOS_EXTRA, semilla=1)])
+    digitos = np.concatenate([digitos, np.ones(UNOS_EXTRA, dtype=digitos.dtype)])
+
     red = entrenar(X, digitos, X_val, digitos_val)
     red.guardar(ARCHIVO_PESOS)
     print(f"\nPesos guardados en {ARCHIVO_PESOS.name}")
     print(f"Precisión en las 10.000 de prueba: {precision(red, X_prueba, digitos_prueba):.2%}")
+    # Con otra semilla salen unos distintos a los que estudió.
+    nuevos = crear_unos(1000, semilla=2)
+    print(f"Precisión en 1.000 unos nuevos dibujados: {precision(red, nuevos, 1):.2%}")

@@ -70,7 +70,7 @@ Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada
 
 `datos.py` descarga MNIST a `data/` y aparta 5.000 imágenes de validación. Los ajustes se deciden con la validación; la prueba solo se mide al final. `entrenar_mnist.py` guarda `pesos_mnist.npz` (sí va en Git) y su `crear_red()` construye la red con los tamaños correctos para cargarlo.
 
-La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo negro. Un dibujo a mano hay que pasarlo antes por `preparar_dibujo` (`ventana.py`), que lo recorta, lo reduce a 20 x 20 y lo centra por su centro de masa como MNIST; sin eso la red falla casi siempre.
+La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo negro. Un dibujo a mano hay que pasarlo antes por `preparar_dibujo` (`dibujo.py`), que lo recorta, lo reduce a 20 x 20 y lo centra por su centro de masa como MNIST; sin eso la red falla casi siempre. `crear_unos`, en el mismo archivo, dibuja unos con rayita y base para el entrenamiento, porque en MNIST casi no hay.
 
 `proyecto2_minigpt/texto.py` descarga Don Quijote a `data/` sin los textos legales. `tokenizador.py` es BPE sobre bytes UTF-8 (tokens 0 a 255 = bytes, del 256 en adelante = uniones) y une solo dentro de cada palabra con su espacio delante. `tokenizador.json` guarda solo las uniones, en orden. Reentrenarlo cambia el significado de los números, así que invalida cualquier modelo ya entrenado.
 
@@ -80,8 +80,8 @@ La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo neg
 
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
 - [x] Proyecto 1, Paso 1: XOR (red 2-4-1, pérdida final 0,0024 en 5000 vueltas)
-- [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,18 % en prueba, 10 épocas en unos 20 s)
-- [x] Proyecto 1, Paso 3: Ventana con Pygame (probada por el usuario: falla sobre todo con el 1; en simulación, con los 1 que llevan rayita arriba y no tienen base)
+- [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,12 % en prueba, 10 épocas en unos 20 s)
+- [x] Proyecto 1, Paso 3: Ventana con Pygame (corregido el fallo con los 1 con rayita y base: 3.000 unos de ejemplo y pincel más fino)
 - [x] Proyecto 2, Paso 1: Tokenizador BPE (1.024 tokens; el libro queda en 788.544 tokens)
 - [x] Proyecto 2, Paso 2: Transformer (3.716.608 parámetros; se mantiene la configuración base)
 - [ ] Proyecto 2, Paso 3: Entrenamiento

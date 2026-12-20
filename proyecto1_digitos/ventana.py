@@ -3,59 +3,20 @@
 import numpy as np
 import pygame
 
+from dibujo import pintar_linea, preparar_dibujo
 from entrenar_mnist import ARCHIVO_PESOS, crear_red
 
 ANCHO, ALTO = 900, 600
 LIENZO = pygame.Rect(20, 20, 560, 560)  # zona donde se dibuja
 VISTA = pygame.Rect(610, 20, 112, 112)  # lo que recibe la red, ampliado 4 veces
 BOTON = pygame.Rect(610, 530, 260, 50)
-RADIO = 22  # grosor del pincel
+RADIO = 14  # grosor del pincel
 
 FONDO = (24, 26, 32)
 PANEL = (44, 48, 58)
 TEXTO = (235, 235, 240)
 TENUE = (150, 155, 168)
 ACENTO = (90, 170, 255)
-
-
-def preparar_dibujo(lienzo):
-    """Convierte el dibujo en una fila de 784 números, con el formato de MNIST.
-
-    La red solo conoce dígitos que caben en un cuadro de 20 x 20 y están
-    centrados en una imagen de 28 x 28. Si le diéramos el dibujo tal cual,
-    pequeño o en una esquina, fallaría mucho más. Devuelve None si está vacío.
-    """
-    # Pygame ordena (columna, fila); .T lo pasa a (fila, columna).
-    pixeles = pygame.surfarray.array3d(lienzo)[:, :, 0].T
-    filas = np.flatnonzero(pixeles.any(axis=1))
-    columnas = np.flatnonzero(pixeles.any(axis=0))
-    if len(filas) == 0:
-        return None
-
-    # 1. Recortar justo alrededor del trazo.
-    arriba, izquierda = int(filas[0]), int(columnas[0])
-    alto = int(filas[-1]) - arriba + 1
-    ancho = int(columnas[-1]) - izquierda + 1
-    recorte = lienzo.subsurface((izquierda, arriba, ancho, alto))
-
-    # 2. Reducir para que el lado más largo mida 20, sin deformar.
-    escala = 20 / max(alto, ancho)
-    nuevo = (max(1, round(ancho * escala)), max(1, round(alto * escala)))
-    pequeno = pygame.surfarray.array3d(pygame.transform.smoothscale(recorte, nuevo))
-    pequeno = pequeno[:, :, 0].T / 255
-    alto, ancho = pequeno.shape
-
-    # 3. Colocar su centro de masa (el punto de equilibrio de la tinta) en el
-    #    centro de la imagen de 28 x 28.
-    tinta = pequeno.sum()
-    centro_fila = (pequeno.sum(axis=1) @ np.arange(alto)) / tinta
-    centro_columna = (pequeno.sum(axis=0) @ np.arange(ancho)) / tinta
-    fila = int(np.clip(round(14 - centro_fila), 0, 28 - alto))
-    columna = int(np.clip(round(14 - centro_columna), 0, 28 - ancho))
-
-    imagen = np.zeros((28, 28))
-    imagen[fila : fila + alto, columna : columna + ancho] = pequeno
-    return imagen.reshape(1, 784)
 
 
 class Aplicacion:
@@ -79,17 +40,7 @@ class Aplicacion:
         self.probabilidades = None
 
     def pintar_hasta(self, punto):
-        """Pinta círculos muy juntos desde el punto anterior hasta este.
-
-        El mouse avisa a saltos: sin rellenar el hueco, el trazo saldría a puntos.
-        """
-        inicio = pygame.Vector2(self.anterior)
-        fin = pygame.Vector2(punto)
-        pasos = max(1, int(inicio.distance_to(fin) // 4))
-        for i in range(pasos + 1):
-            pygame.draw.circle(
-                self.lienzo, (255, 255, 255), inicio.lerp(fin, i / pasos), RADIO
-            )
+        pintar_linea(self.lienzo, self.anterior, punto, RADIO)
         self.anterior = punto
         self.reconocer()
 

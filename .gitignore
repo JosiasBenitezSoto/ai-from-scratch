@@ -11,3 +11,5 @@ checkpoints/
 *.pt
 *.pth
 *.onnx
+# Notas internas de trabajo, solo en el PC
+CLAUDE.md

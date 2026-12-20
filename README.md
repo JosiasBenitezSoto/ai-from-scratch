@@ -1,2 +1,134 @@
 # ai-from-scratch
-Mi propia IA desde cero en Python: de XOR a un traductor de hebreo bíblico
+
+**Mi propia IA desde cero en Python: de XOR a un traductor de hebreo bíblico.**
+
+Este es un proyecto de aprendizaje. La meta no es solo que funcione, sino **entender cada pieza**: cómo una red pasa de números al azar a reconocer un dibujo, escribir como Cervantes o conversar. Yo superviso, decido y aprendo; el código lo escribe [Claude Code](https://claude.com/claude-code) y me lo explica paso a paso.
+
+Todo se entrena en un portátil normal, **sin tarjeta gráfica dedicada**.
+
+## El recorrido
+
+| | Proyecto | Qué hace | Estado |
+|---|---|---|---|
+| 1 | **Reconocedor de dígitos** | Dibujas un número y la red dice cuál es | ✅ 97,1 % de aciertos en MNIST |
+| 2 | **Mini GPT** | Escribe texto al estilo de *Don Quijote* | ✅ Funciona, con chat en consola |
+| 2b | **Un GPT que charla** | Conversa en español actual | ⏳ Preparado, falta entrenarlo |
+| 3 | **Traductor de hebreo bíblico** | Del hebreo al español | 📋 Planeado |
+
+---
+
+## Proyecto 1: Reconocedor de dígitos
+
+Una red neuronal hecha **solo con NumPy**, sin librerías de IA.
+
+![Ventana del reconocedor de dígitos](imagenes/ventana.png)
+
+**Paso 1: XOR.** El problema más pequeño que una sola neurona no puede resolver. La red tiene 17 números ajustables y aprende en un segundo. Aquí está todo lo esencial:
+
+1. **Forward:** la red da una respuesta.
+2. **Pérdida:** se mide cuánto se equivocó.
+3. **Backpropagation:** se calcula cuánta culpa tiene cada peso.
+4. **Ajuste:** cada peso se mueve un poquito para equivocarse menos.
+
+**Paso 2: MNIST.** Las mismas matemáticas, con 101.770 números ajustables y 55.000 dígitos escritos a mano. Entrena en unos 20 segundos.
+
+**Paso 3: la ventana.** Dibujas con el mouse y la red responde en vivo.
+
+**Lo que aprendí aquí: una IA solo sabe lo que ha visto.** Mi 1, con rayita y base, lo tomaba por un 8, porque en MNIST casi todos los 1 son un simple palo. Se arregló con mejores ejemplos, sin tocar las matemáticas. Ahora la ventana tiene un modo para **enseñarle tu propia letra**: si falla, pulsas el número correcto, y aprende en unos segundos.
+
+## Proyecto 2: Mini GPT
+
+Un transformer como los de los chats modernos, pero diminuto: **3,7 millones** de números ajustables. Usa PyTorch, con la **atención escrita a mano** para poder entenderla.
+
+**Paso 1: tokenizador BPE.** Convierte el texto en números. Empieza con letras sueltas y une las parejas más repetidas. Descubrió solo que "que" es una pieza importante del español.
+
+**Paso 2: transformer.** Cada palabra mira a las anteriores y decide a cuáles hacer caso. Comprobamos que no puede ver el futuro y que su atención da lo mismo que la de PyTorch.
+
+**Paso 3: entrenamiento.** Estudió *Don Quijote* durante unos 35 minutos:
+
+| Paso | Pérdida | Qué escribía |
+|---|---|---|
+| 8 | 6,62 | "migoeg conoar escu las tan" |
+| 600 | 3,73 | "reparte y supo sabio, pues, con un poco espalca" |
+| 2.000 | 3,17 | "Don Quijote, y el cura quiso despierto que supiese" |
+
+**Paso 4: chat.** Responde como un personaje del libro:
+
+> **Tú:** 2+2
+> **GPT:** — Yo llegaré yo —respondió don Quijote—, pero, o como se ha de hacer una ye apalfa…
+
+No sabe sumar ni entiende la pregunta. Solo adivina qué vendría después en la novela.
+
+### Un GPT que charla
+
+¿Qué hace falta para una conversación normal? **Otros datos.** El mismo tipo de modelo estudiará primero cuentos sencillos, para aprender español actual, y después diálogos cotidianos.
+
+Incluye un experimento: le enseñamos sumas del 0 al 10, pero siete quedan escondidas. Si acierta las que vio y falla las escondidas, es que **memorizó en vez de aprender a sumar**.
+
+## Proyecto 3: Traductor de hebreo bíblico a español
+
+El siguiente reto, con un modelo *encoder-decoder*: una parte lee el versículo hebreo y la otra escribe en español.
+
+1. Reunir el texto hebreo (Westminster Leningrad Codex) y la Reina-Valera 1909, que es de dominio público.
+2. Alinear los versículos, porque la numeración no siempre coincide.
+3. Limpiar el hebreo y probar con y sin vocales.
+4. Entrenar el traductor.
+5. Medirlo con **libros completos que nunca haya visto**, para saber si traduce o solo memoriza.
+6. Mostrar lado a lado el hebreo, la traducción del modelo y la Reina-Valera 1909.
+
+Solo se usarán textos libres de derechos. Será un ejercicio de aprendizaje, **no una traducción fiable para estudiar la Biblia**.
+
+---
+
+## Pruébalo
+
+Hecho con Python 3.13 en Windows. Desde PowerShell:
+
+```powershell
+git clone https://github.com/JosiasBenitezSoto/ai-from-scratch.git
+cd ai-from-scratch
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+**Dígitos.** La red ya viene entrenada, así que puedes dibujar directamente:
+
+```powershell
+.\.venv\Scripts\python.exe proyecto1_digitos\ventana.py
+```
+
+**Mini GPT.** El modelo no está en el repositorio, hay que entrenarlo antes. Si se corta, al repetir el comando sigue donde estaba:
+
+```powershell
+.\.venv\Scripts\python.exe proyecto2_minigpt\entrenar.py
+.\.venv\Scripts\python.exe proyecto2_minigpt\chat.py
+```
+
+**GPT que charla.** Descarga unos 300 MB y entrena toda una noche:
+
+```powershell
+.\.venv\Scripts\python.exe proyecto2_minigpt\datos_charla.py
+.\.venv\Scripts\python.exe proyecto2_minigpt\entrenar_charla.py
+.\.venv\Scripts\python.exe proyecto2_minigpt\chat.py moderno
+```
+
+### Por dónde leer el código
+
+| Archivo | Qué vas a encontrar |
+|---|---|
+| [`red.py`](proyecto1_digitos/red.py) | La red neuronal completa, con backpropagation |
+| [`comprobar_gradientes.py`](proyecto1_digitos/comprobar_gradientes.py) | Cómo saber si las matemáticas están bien |
+| [`mi_letra.py`](proyecto1_digitos/mi_letra.py) | Cómo aprende tu letra sin olvidar lo demás |
+| [`tokenizador.py`](proyecto2_minigpt/tokenizador.py) | De texto a números |
+| [`modelo.py`](proyecto2_minigpt/modelo.py) | El transformer y la atención |
+| [`entrenar.py`](proyecto2_minigpt/entrenar.py) | El entrenamiento, con pausa y reanudación |
+
+Los comentarios están en español y pensados para quien lo ve por primera vez.
+
+## Fuentes y agradecimientos
+
+- **Inspiración:** [neural-network-cpp](https://github.com/danielblazquez916/neural-network-cpp) y [mini-gpt-cpp](https://github.com/danielblazquez916/mini-gpt-cpp), de danielblazquez916.
+- **Dígitos:** MNIST, en la copia que publica TensorFlow.
+- **Don Quijote:** [Project Gutenberg](https://www.gutenberg.org/ebooks/2000).
+- **Cuentos:** [multilingual_tinystories](https://huggingface.co/datasets/robrenaud/multilingual_tinystories), de robrenaud (Apache 2.0).
+- **Diálogos:** [Everyday English Conversations](https://huggingface.co/datasets/lin-says/everyday-english-conversations), de Lin Says (CC BY 4.0).

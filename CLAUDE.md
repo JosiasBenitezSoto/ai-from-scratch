@@ -48,6 +48,7 @@ Comandos desde la raíz, en PowerShell (no hace falta activar el entorno):
 .\.venv\Scripts\python.exe proyecto1_digitos\ventana.py          # ventana para dibujar
 .\.venv\Scripts\python.exe proyecto2_minigpt\tokenizador.py            # entrenar el tokenizador (10 s)
 .\.venv\Scripts\python.exe proyecto2_minigpt\comprobar_tokenizador.py  # ejecutar tras cambiarlo
+.\.venv\Scripts\python.exe proyecto2_minigpt\comprobar_modelo.py       # ejecutar tras cambiar modelo.py (10 s)
 ```
 
 Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada una solo cuando el paso la necesite.
@@ -62,6 +63,8 @@ La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo neg
 
 `proyecto2_minigpt/texto.py` descarga Don Quijote a `data/` sin los textos legales. `tokenizador.py` es BPE sobre bytes UTF-8 (tokens 0 a 255 = bytes, del 256 en adelante = uniones) y une solo dentro de cada palabra con su espacio delante. `tokenizador.json` guarda solo las uniones, en orden. Reentrenarlo cambia el significado de los números, así que invalida cualquier modelo ya entrenado.
 
+`modelo.py` es el transformer, con la atención escrita a mano a propósito: no cambiarla por la de PyTorch, aunque sea más rápida. Velocidad medida con la configuración base: cerca de 1 s por paso con lote de 32, es decir, unos 3 minutos por vuelta al 90 % del libro.
+
 ## Progreso
 
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
@@ -69,7 +72,7 @@ La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo neg
 - [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,18 % en prueba, 10 épocas en unos 20 s)
 - [x] Proyecto 1, Paso 3: Ventana con Pygame (falta que el usuario la pruebe con su letra)
 - [x] Proyecto 2, Paso 1: Tokenizador BPE (1.024 tokens; el libro queda en 788.544 tokens)
-- [ ] Proyecto 2, Paso 2: Transformer
+- [x] Proyecto 2, Paso 2: Transformer (3.716.608 parámetros; se mantiene la configuración base)
 - [ ] Proyecto 2, Paso 3: Entrenamiento
 - [ ] Proyecto 2, Paso 4: Generación y chat
 
@@ -90,3 +93,8 @@ Proyecto 2, Paso 1 (tokenizador):
 
 1. ¿Por qué " caballero" es un solo token y "computadora" necesita cuatro?
 2. Si la pareja más repetida es "q" + "ue", ¿qué hace BPE con ella?
+
+Proyecto 2, Paso 2 (transformer):
+
+1. ¿Por qué cada token solo puede mirar hacia atrás?
+2. Sin entrenar, la pérdida es cercana a 6,93. ¿Qué está haciendo el modelo en ese momento?

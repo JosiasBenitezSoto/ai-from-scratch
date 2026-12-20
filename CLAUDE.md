@@ -10,7 +10,7 @@ IA construida desde cero en Python como proyecto de aprendizaje. El usuario es e
 
 1. **Antes de cada paso:** explicar el plan en palabras sencillas y **esperar la aprobación** del usuario. No escribir código del paso antes de eso.
 2. **Después de cada paso:** explicar el código como si fuera la primera vez que lo ve. Usar ejemplos con números reales para forward, pérdida, backpropagation y atención, no solo fórmulas.
-3. **Al final de cada paso:** hacer 2 o 3 preguntas cortas para comprobar que entendió.
+3. **Preguntas al final del día:** no hacerlas al acabar cada paso. Anotar 2 o 3 por paso en **Preguntas pendientes** y hacerlas cuando el usuario diga que se va a dormir. Quitarlas de la lista cuando las responda.
 4. **Antes de cualquier entrenamiento largo:** estimar cuánto tardará en este PC, midiendo unas pocas iteraciones reales.
 5. Usar el entorno virtual `.venv` y escribir los comentarios del código en español.
 6. Al terminar cada paso: actualizar la sección **Progreso** de este archivo y hacer commit.
@@ -45,6 +45,7 @@ Comandos desde la raíz, en PowerShell (no hace falta activar el entorno):
 .\.venv\Scripts\python.exe proyecto1_digitos\xor.py         # entrenar XOR (1 s)
 .\.venv\Scripts\python.exe proyecto1_digitos\comprobar_gradientes.py   # ejecutar tras cambiar red.py
 .\.venv\Scripts\python.exe proyecto1_digitos\entrenar_mnist.py   # entrenar MNIST (20 s); --estimar solo mide el tiempo
+.\.venv\Scripts\python.exe proyecto1_digitos\ventana.py          # ventana para dibujar
 ```
 
 Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada una solo cuando el paso la necesite.
@@ -55,15 +56,28 @@ Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada
 
 `datos.py` descarga MNIST a `data/` y aparta 5.000 imágenes de validación. Los ajustes se deciden con la validación; la prueba solo se mide al final. `entrenar_mnist.py` guarda `pesos_mnist.npz` (sí va en Git) y su `crear_red()` construye la red con los tamaños correctos para cargarlo.
 
-La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo negro.
+La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo negro. Un dibujo a mano hay que pasarlo antes por `preparar_dibujo` (`ventana.py`), que lo recorta, lo reduce a 20 x 20 y lo centra por su centro de masa como MNIST; sin eso la red falla casi siempre.
 
 ## Progreso
 
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
 - [x] Proyecto 1, Paso 1: XOR (red 2-4-1, pérdida final 0,0024 en 5000 vueltas)
 - [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,18 % en prueba, 10 épocas en unos 20 s)
-- [ ] Proyecto 1, Paso 3: Ventana con Pygame
+- [x] Proyecto 1, Paso 3: Ventana con Pygame (falta que el usuario la pruebe con su letra)
 - [ ] Proyecto 2, Paso 1: Tokenizador BPE
 - [ ] Proyecto 2, Paso 2: Transformer
 - [ ] Proyecto 2, Paso 3: Entrenamiento
 - [ ] Proyecto 2, Paso 4: Generación y chat
+
+## Preguntas pendientes
+
+Paso 2 (MNIST):
+
+1. ¿Por qué medimos la nota final con imágenes que la red nunca vio, y no con las de entrenamiento?
+2. Si la red da 50 % al dígito correcto en una imagen y 90 % en otra, ¿cuál tiene mayor pérdida?
+3. Para un 3, la red da 0,20 a la neurona del 8. ¿Cuál es la culpa (delta) de esa neurona, y su puntuación debe subir o bajar?
+
+Paso 3 (ventana):
+
+1. ¿Por qué recortamos y centramos el dibujo antes de dárselo a la red?
+2. Si dibujas una letra A, ¿qué responderá la red y por qué no puede decir "no es un número"?

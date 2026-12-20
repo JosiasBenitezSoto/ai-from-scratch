@@ -1,15 +1,21 @@
-"""Ventana para dibujar un número con el mouse y ver qué cree la red que es."""
+"""Ventana para dibujar un número con el mouse y ver qué cree la red que es.
+
+Si falla, pulsa la tecla del número correcto para guardar el dibujo como
+ejemplo. Con "Aprender" la red se ajusta a tu letra en unos segundos.
+"""
 
 import numpy as np
 import pygame
 
+import mi_letra
 from dibujo import pintar_linea, preparar_dibujo
 from entrenar_mnist import ARCHIVO_PESOS, crear_red
 
-ANCHO, ALTO = 900, 600
+ANCHO, ALTO = 900, 640
 LIENZO = pygame.Rect(20, 20, 560, 560)  # zona donde se dibuja
 VISTA = pygame.Rect(610, 20, 112, 112)  # lo que recibe la red, ampliado 4 veces
-BOTON = pygame.Rect(610, 530, 260, 50)
+BOTON = pygame.Rect(610, 530, 125, 50)
+BOTON_APRENDER = pygame.Rect(745, 530, 125, 50)
 RADIO = 14  # grosor del pincel
 
 FONDO = (24, 26, 32)
@@ -17,6 +23,8 @@ PANEL = (44, 48, 58)
 TEXTO = (235, 235, 240)
 TENUE = (150, 155, 168)
 ACENTO = (90, 170, 255)
+
+CONSEJO = "¿Falló? Pulsa la tecla del número correcto para enseñárselo."
 
 
 class Aplicacion:
@@ -28,7 +36,9 @@ class Aplicacion:
         self.letra_grande = pygame.font.SysFont("segoeui", 84, bold=True)
 
         self.red = crear_red()
-        self.red.cargar(ARCHIVO_PESOS)
+        propios = mi_letra.PESOS_MI_LETRA
+        self.red.cargar(propios if propios.exists() else ARCHIVO_PESOS)
+        self.mensaje = CONSEJO
 
         self.lienzo = pygame.Surface(LIENZO.size, depth=24)
         self.anterior = None  # último punto del trazo; None si no se dibuja
@@ -49,6 +59,45 @@ class Aplicacion:
         if self.entrada is not None:
             self.probabilidades = self.red.forward(self.entrada)[0]
 
+    def ensenar(self, digito):
+        """Guarda el dibujo actual como ejemplo del dígito indicado."""
+        if self.entrada is None:
+            self.mensaje = "Primero dibuja un número."
+            return
+        imagenes, digitos = mi_letra.cargar_ejemplos()
+        mi_letra.guardar_ejemplos(
+            np.concatenate([imagenes, self.entrada]), np.append(digitos, digito)
+        )
+        self.borrar()
+        self.mensaje = f"Guardado como {digito}. Ejemplos: {len(digitos) + 1}. (Z = deshacer)"
+
+    def deshacer(self):
+        """Quita el último ejemplo, por si te equivocaste de tecla."""
+        imagenes, digitos = mi_letra.cargar_ejemplos()
+        if len(digitos) == 0:
+            self.mensaje = "No hay ejemplos guardados."
+            return
+        mi_letra.guardar_ejemplos(imagenes[:-1], digitos[:-1])
+        self.mensaje = f"Quitado el último {digitos[-1]}. Ejemplos: {len(digitos) - 1}."
+
+    def aprender(self):
+        if len(mi_letra.cargar_ejemplos()[1]) == 0:
+            self.mensaje = "Aún no hay ejemplos: dibuja y pulsa el número correcto."
+            return
+
+        def avisar(avance):
+            self.mensaje = f"Aprendiendo tu letra... {avance:.0%}"
+            self.mostrar()
+            pygame.event.pump()  # para que Windows no crea que se colgó
+
+        avisar(0)
+        self.red, notas = mi_letra.aprender(avisar)
+        self.reconocer()
+        self.mensaje = (
+            f"¡Listo! Tus ejemplos: {notas['aciertos']} de {notas['total']}. "
+            f"Dígitos en general: {notas['antes']:.1%} -> {notas['ahora']:.1%}"
+        )
+
     def manejar(self, evento):
         """Responde a un evento. Devuelve False cuando hay que cerrar."""
         if evento.type == pygame.QUIT:
@@ -58,10 +107,19 @@ class Aplicacion:
                 return False
             if evento.key in (pygame.K_c, pygame.K_SPACE):
                 self.borrar()
+            elif evento.key == pygame.K_z:
+                self.deshacer()
+            elif evento.key in (pygame.K_a, pygame.K_RETURN):
+                self.aprender()
+            elif evento.unicode and evento.unicode in "0123456789":
+                self.ensenar(int(evento.unicode))
         elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
             if BOTON.collidepoint(evento.pos):
                 self.borrar()
+            elif BOTON_APRENDER.collidepoint(evento.pos):
+                self.aprender()
             elif LIENZO.collidepoint(evento.pos):
+                self.mensaje = CONSEJO
                 self.anterior = self.en_lienzo(evento.pos)
                 self.pintar_hasta(self.anterior)
         elif evento.type == pygame.MOUSEMOTION and self.anterior is not None:
@@ -110,7 +168,10 @@ class Aplicacion:
             self.escribir(f"{p:.1%}", 814, y - 4, color)
 
         pygame.draw.rect(self.pantalla, PANEL, BOTON, border_radius=8)
-        self.escribir("Borrar (tecla C)", BOTON.x + 62, BOTON.y + 11)
+        self.escribir("Borrar (C)", BOTON.x + 18, BOTON.y + 11)
+        pygame.draw.rect(self.pantalla, PANEL, BOTON_APRENDER, border_radius=8)
+        self.escribir("Aprender (A)", BOTON_APRENDER.x + 8, BOTON_APRENDER.y + 11)
+        self.escribir(self.mensaje, LIENZO.x, LIENZO.bottom + 16)
         pygame.display.flip()
 
     def ejecutar(self):

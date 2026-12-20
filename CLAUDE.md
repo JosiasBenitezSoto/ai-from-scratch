@@ -74,6 +74,8 @@ Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada
 
 La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo negro. Un dibujo a mano hay que pasarlo antes por `preparar_dibujo` (`dibujo.py`), que lo recorta, lo reduce a 20 x 20 y lo centra por su centro de masa como MNIST; sin eso la red falla casi siempre. `crear_unos`, en el mismo archivo, dibuja unos con rayita y base para el entrenamiento, porque en MNIST casi no hay.
 
+`mi_letra.py` es el modo enseñar: guarda los dibujos corregidos en `data/mi_letra.npz` y ajusta la red mezclándolos con MNIST para que no olvide. Siempre parte de `pesos_mnist.npz` y guarda en `data/pesos_mi_letra.npz`, que la ventana usa si existe. Esos dos archivos son del usuario: las pruebas deben usar rutas temporales.
+
 `proyecto2_minigpt/texto.py` descarga Don Quijote a `data/` sin los textos legales. `tokenizador.py` es BPE sobre bytes UTF-8 (tokens 0 a 255 = bytes, del 256 en adelante = uniones) y une solo dentro de cada palabra con su espacio delante. `tokenizador.json` guarda solo las uniones, en orden. Reentrenarlo cambia el significado de los números, así que invalida cualquier modelo ya entrenado.
 
 `modelo.py` es el transformer, con la atención escrita a mano a propósito: no cambiarla por la de PyTorch, aunque sea más rápida. Velocidad medida con la configuración base: cerca de 1 s por paso con lote de 32, es decir, unos 3 minutos por vuelta al 90 % del libro.
@@ -85,7 +87,7 @@ La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo neg
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
 - [x] Proyecto 1, Paso 1: XOR (red 2-4-1, pérdida final 0,0024 en 5000 vueltas)
 - [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,12 % en prueba, 10 épocas en unos 20 s)
-- [x] Proyecto 1, Paso 3: Ventana con Pygame (pendiente: falla con los 4 con base; idea propuesta, un modo "enseñar" con la letra del usuario. Corregido el fallo con los 1 con rayita y base: 3.000 unos de ejemplo y pincel más fino)
+- [x] Proyecto 1, Paso 3: Ventana con Pygame (con modo enseñar para aprender la letra del usuario. Corregido el fallo con los 1 con rayita y base: 3.000 unos de ejemplo y pincel más fino)
 - [x] Proyecto 2, Paso 1: Tokenizador BPE (1.024 tokens; el libro queda en 788.544 tokens)
 - [x] Proyecto 2, Paso 2: Transformer (3.716.608 parámetros; se mantiene la configuración base)
 - [x] Proyecto 2, Paso 3: Entrenamiento (2.000 pasos; pérdida de validación 3,172)
@@ -129,3 +131,7 @@ Proyecto 2, Paso 4 (chat):
 
 1. ¿Qué cambia en las respuestas si subes la temperatura de 0.3 a 1.3?
 2. ¿Por qué este GPT no puede responder cuál es la capital de Francia?
+
+Modo enseñar:
+
+1. Al aprender tu letra, ¿por qué mezclamos también imágenes de MNIST en cada lote?

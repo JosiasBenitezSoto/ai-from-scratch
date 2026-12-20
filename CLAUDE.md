@@ -30,6 +30,17 @@ IA construida desde cero en Python como proyecto de aprendizaje. El usuario es e
 3. Entrenamiento con un libro en español de dominio público (por ejemplo, Don Quijote de Project Gutenberg), con checkpoints para pausar y reanudar.
 4. Generación de texto y chat en consola.
 
+### Proyecto 3: Traductor de hebreo bíblico a español (`proyecto3_traductor/`, al terminar el 2)
+
+1. Descargar el texto hebreo del Antiguo Testamento (Westminster Leningrad Codex, de Open Scriptures) y la Reina-Valera 1909 (dominio público). **Nunca usar versiones con derechos de autor.**
+2. Alinear versículo por versículo y revisar las diferencias de numeración.
+3. Limpiar el texto: quitar la cantilación y probar con y sin vocales.
+4. Entrenar un modelo de traducción (encoder-decoder) reutilizando lo aprendido en el mini GPT.
+5. Separar algunos libros completos que el modelo nunca vea durante el entrenamiento y usarlos solo para medir si de verdad traduce o solo memoriza.
+6. Mostrar ejemplos lado a lado: hebreo original, traducción del modelo y Reina-Valera 1909.
+
+Ojo al elegir los libros del punto 5: hay pasajes casi repetidos entre libros (Reyes y Crónicas, 2 Samuel 22 y Salmo 18). Si uno queda en entrenamiento y el otro en prueba, la medida sale inflada.
+
 Inspiración en C++, solo como referencia: [red de dígitos](https://github.com/danielblazquez916/neural-network-cpp) y [mini GPT](https://github.com/danielblazquez916/mini-gpt-cpp).
 
 ## Entorno
@@ -70,11 +81,17 @@ La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo neg
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
 - [x] Proyecto 1, Paso 1: XOR (red 2-4-1, pérdida final 0,0024 en 5000 vueltas)
 - [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,18 % en prueba, 10 épocas en unos 20 s)
-- [x] Proyecto 1, Paso 3: Ventana con Pygame (falta que el usuario la pruebe con su letra)
+- [x] Proyecto 1, Paso 3: Ventana con Pygame (probada por el usuario: falla sobre todo con el 1; en simulación, con los 1 que llevan rayita arriba y no tienen base)
 - [x] Proyecto 2, Paso 1: Tokenizador BPE (1.024 tokens; el libro queda en 788.544 tokens)
 - [x] Proyecto 2, Paso 2: Transformer (3.716.608 parámetros; se mantiene la configuración base)
 - [ ] Proyecto 2, Paso 3: Entrenamiento
 - [ ] Proyecto 2, Paso 4: Generación y chat
+- [ ] Proyecto 3, Paso 1: Descargar los textos
+- [ ] Proyecto 3, Paso 2: Alinear versículos
+- [ ] Proyecto 3, Paso 3: Limpiar el hebreo
+- [ ] Proyecto 3, Paso 4: Entrenar el traductor
+- [ ] Proyecto 3, Paso 5: Medir con libros nunca vistos
+- [ ] Proyecto 3, Paso 6: Ejemplos lado a lado
 
 ## Preguntas pendientes
 

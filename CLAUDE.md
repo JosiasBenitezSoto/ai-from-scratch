@@ -46,6 +46,8 @@ Comandos desde la raíz, en PowerShell (no hace falta activar el entorno):
 .\.venv\Scripts\python.exe proyecto1_digitos\comprobar_gradientes.py   # ejecutar tras cambiar red.py
 .\.venv\Scripts\python.exe proyecto1_digitos\entrenar_mnist.py   # entrenar MNIST (20 s); --estimar solo mide el tiempo
 .\.venv\Scripts\python.exe proyecto1_digitos\ventana.py          # ventana para dibujar
+.\.venv\Scripts\python.exe proyecto2_minigpt\tokenizador.py            # entrenar el tokenizador (10 s)
+.\.venv\Scripts\python.exe proyecto2_minigpt\comprobar_tokenizador.py  # ejecutar tras cambiarlo
 ```
 
 Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada una solo cuando el paso la necesite.
@@ -58,13 +60,15 @@ Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada
 
 La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo negro. Un dibujo a mano hay que pasarlo antes por `preparar_dibujo` (`ventana.py`), que lo recorta, lo reduce a 20 x 20 y lo centra por su centro de masa como MNIST; sin eso la red falla casi siempre.
 
+`proyecto2_minigpt/texto.py` descarga Don Quijote a `data/` sin los textos legales. `tokenizador.py` es BPE sobre bytes UTF-8 (tokens 0 a 255 = bytes, del 256 en adelante = uniones) y une solo dentro de cada palabra con su espacio delante. `tokenizador.json` guarda solo las uniones, en orden. Reentrenarlo cambia el significado de los números, así que invalida cualquier modelo ya entrenado.
+
 ## Progreso
 
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
 - [x] Proyecto 1, Paso 1: XOR (red 2-4-1, pérdida final 0,0024 en 5000 vueltas)
 - [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,18 % en prueba, 10 épocas en unos 20 s)
 - [x] Proyecto 1, Paso 3: Ventana con Pygame (falta que el usuario la pruebe con su letra)
-- [ ] Proyecto 2, Paso 1: Tokenizador BPE
+- [x] Proyecto 2, Paso 1: Tokenizador BPE (1.024 tokens; el libro queda en 788.544 tokens)
 - [ ] Proyecto 2, Paso 2: Transformer
 - [ ] Proyecto 2, Paso 3: Entrenamiento
 - [ ] Proyecto 2, Paso 4: Generación y chat
@@ -81,3 +85,8 @@ Paso 3 (ventana):
 
 1. ¿Por qué recortamos y centramos el dibujo antes de dárselo a la red?
 2. Si dibujas una letra A, ¿qué responderá la red y por qué no puede decir "no es un número"?
+
+Proyecto 2, Paso 1 (tokenizador):
+
+1. ¿Por qué " caballero" es un solo token y "computadora" necesita cuatro?
+2. Si la pareja más repetida es "q" + "ue", ¿qué hace BPE con ella?

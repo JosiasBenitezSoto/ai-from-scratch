@@ -44,19 +44,24 @@ Comandos desde la raíz, en PowerShell (no hace falta activar el entorno):
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt   # instalar dependencias
 .\.venv\Scripts\python.exe proyecto1_digitos\xor.py         # entrenar XOR (1 s)
 .\.venv\Scripts\python.exe proyecto1_digitos\comprobar_gradientes.py   # ejecutar tras cambiar red.py
+.\.venv\Scripts\python.exe proyecto1_digitos\entrenar_mnist.py   # entrenar MNIST (20 s); --estimar solo mide el tiempo
 ```
 
 Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada una solo cuando el paso la necesite.
 
 ## Arquitectura
 
-`proyecto1_digitos/red.py` contiene la red y los demás scripts la importan. Cada fila es un ejemplo y cada columna una neurona. `backward` usa las salidas que guardó el último `forward`, y su `delta` inicial (`predicción - correcto`) solo vale para sigmoide con entropía cruzada: si cambia la salida o la pérdida, hay que revisarlo.
+`proyecto1_digitos/red.py` contiene la red y los demás scripts la importan. Cada fila es un ejemplo y cada columna una neurona. `backward` usa las salidas que guardó el último `forward`, y su `delta` inicial (`predicción - correcto`) solo vale para dos parejas: sigmoide con `perdida` y softmax con `perdida_softmax`. Si se añade otra, hay que revisarlo.
+
+`datos.py` descarga MNIST a `data/` y aparta 5.000 imágenes de validación. Los ajustes se deciden con la validación; la prueba solo se mide al final. `entrenar_mnist.py` guarda `pesos_mnist.npz` (sí va en Git) y su `crear_red()` construye la red con los tamaños correctos para cargarlo.
+
+La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo negro.
 
 ## Progreso
 
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
 - [x] Proyecto 1, Paso 1: XOR (red 2-4-1, pérdida final 0,0024 en 5000 vueltas)
-- [ ] Proyecto 1, Paso 2: MNIST
+- [x] Proyecto 1, Paso 2: MNIST (red 784-128-10, 97,18 % en prueba, 10 épocas en unos 20 s)
 - [ ] Proyecto 1, Paso 3: Ventana con Pygame
 - [ ] Proyecto 2, Paso 1: Tokenizador BPE
 - [ ] Proyecto 2, Paso 2: Transformer

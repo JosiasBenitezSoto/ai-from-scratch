@@ -12,7 +12,7 @@ Todo se entrena en un portátil normal, **sin tarjeta gráfica dedicada**.
 |---|---|---|---|
 | 1 | **Reconocedor de dígitos** | Dibujas un número y la red dice cuál es | ✅ 97,1 % de aciertos en MNIST |
 | 2 | **Mini GPT** | Escribe texto al estilo de *Don Quijote* | ✅ Funciona, con chat en consola |
-| 2b | **Un GPT que charla** | Conversa en español actual | ⏳ Preparado, falta entrenarlo |
+| 2b | **Un GPT que charla** | Conversa en español actual | ✅ Charla sencilla; no sabe sumar |
 | 3 | **Traductor de hebreo bíblico** | Del hebreo al español | 📋 Planeado |
 
 ---
@@ -63,7 +63,20 @@ No sabe sumar ni entiende la pregunta. Solo adivina qué vendría después en la
 
 ¿Qué hace falta para una conversación normal? **Otros datos.** El mismo tipo de modelo estudiará primero cuentos sencillos, para aprender español actual, y después diálogos cotidianos.
 
-Incluye un experimento: le enseñamos sumas del 0 al 10, pero siete quedan escondidas. Si acierta las que vio y falla las escondidas, es que **memorizó en vez de aprender a sumar**.
+Estudió unas 6 horas en una noche, casi todo con cuentos. Ya escribe cuentos coherentes en español actual:
+
+> Un día, una niña llamada Sofía estaba jugando con su pelota. Era roja y grande. Sofía quería jugar con la pelota. La pelota estaba muy lejos.
+
+Y conversa:
+
+> **Tú:** Hola
+> **GPT:** — ¡Hola! ¿Cómo estás?
+> **Tú:** Estoy triste porque perdí mi perro
+> **GPT:** — Lo siento mucho. ¿Quieres contarme qué pasó?
+> **Tú:** ¿Cuál es la capital de Francia?
+> **GPT:** — Escribí en un proyecto para dormir.
+
+**El experimento de las sumas salió mal, y eso también enseña.** Le enseñamos sumas del 0 al 10 y escondimos siete. Respondió "Son 7." a casi todo: acertó 8 de las 114 que vio y 0 de las 7 escondidas. **No memorizó ni aprendió a sumar: solo aprendió cómo suena una respuesta.** Cada suma apareció apenas unas pocas veces, perdida entre miles de frases.
 
 ## Proyecto 3: Traductor de hebreo bíblico a español
 

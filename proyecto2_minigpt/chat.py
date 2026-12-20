@@ -1,6 +1,11 @@
-"""Chat en consola con el mini GPT entrenado con Don Quijote."""
+"""Chat en consola con el mini GPT.
+
+python chat.py            habla con el modelo de Don Quijote
+python chat.py moderno    habla con el que aprendió a charlar
+"""
 
 import codecs
+import sys
 
 import torch
 
@@ -12,7 +17,7 @@ from tokenizador import Tokenizador
 MEJORES = 40  # solo elige entre los 40 tokens más probables
 LARGO_MAXIMO = 120  # tokens por respuesta
 
-AYUDA = """Escribe algo y te responderá como un personaje del libro.
+AYUDA = """Escribe algo y te responderá.
 
   /sigue TEXTO   continúa tu texto en vez de responderte
   /temp NÚMERO   cuánto se arriesga: 0.3 prudente, 0.8 normal, 1.3 alocado
@@ -21,18 +26,18 @@ AYUDA = """Escribe algo y te responderá como un personaje del libro.
   /salir         termina (también Ctrl+C)"""
 
 
-def cargar_modelo():
-    ruta = CARPETA / "mejor.pt"
+def cargar_modelo(carpeta=CARPETA):
+    ruta = carpeta / "mejor.pt"
     if not ruta.exists():
-        raise SystemExit("Todavía no hay modelo: ejecuta antes entrenar.py")
+        raise SystemExit(f"Todavía no hay modelo en {carpeta.name}: hay que entrenarlo antes.")
     estado = torch.load(ruta)
     modelo = MiniGPT(Config(**estado["config"]))
     modelo.load_state_dict(estado["modelo"])
     return modelo.eval()
 
 
-def escribir_respuesta(modelo, tokenizador, texto, temperatura):
-    """Muestra la continuación según se genera, hasta acabar el párrafo."""
+def escribir_respuesta(modelo, tokenizador, texto, temperatura, final):
+    """Muestra la continuación según se genera, hasta que aparece el final."""
     # Una "ñ" puede llegar partida en dos tokens: este decodificador espera a
     # tener la letra completa antes de entregarla.
     decodificador = codecs.getincrementaldecoder("utf-8")(errors="replace")
@@ -40,10 +45,12 @@ def escribir_respuesta(modelo, tokenizador, texto, temperatura):
     for numero in generar_tokens(
         modelo, tokenizador.codificar(texto), LARGO_MAXIMO, temperatura, MEJORES
     ):
+        if numero == 0:
+            break  # el modelo moderno usa el token 0 para decir "he terminado"
         nuevo = decodificador.decode(tokenizador.vocabulario[numero])
         respuesta += nuevo
-        if "\n\n" in respuesta.lstrip():
-            break  # una línea en blanco marca el final del párrafo
+        if final in respuesta.lstrip():
+            break
         # El libro corta las líneas cada 70 letras; aquí las mostramos seguidas.
         print(nuevo.replace("\n", " "), end="", flush=True)
     print("\n")
@@ -51,7 +58,14 @@ def escribir_respuesta(modelo, tokenizador, texto, temperatura):
 
 
 def main():
-    modelo, tokenizador = cargar_modelo(), Tokenizador.cargar()
+    if "moderno" in sys.argv[1:]:
+        from datos_charla import CARPETA_CHARLA, TOKENIZADOR
+
+        modelo, tokenizador = cargar_modelo(CARPETA_CHARLA), Tokenizador.cargar(TOKENIZADOR)
+        final = "\n"  # en sus diálogos, cada frase ocupa una línea
+    else:
+        modelo, tokenizador = cargar_modelo(), Tokenizador.cargar()
+        final = "\n\n"  # en el libro, cada personaje habla en un párrafo
     temperatura = 0.8
     conversacion = ""
     print(AYUDA + "\n")
@@ -83,18 +97,19 @@ def main():
         elif orden == "/sigue":
             if resto:
                 print(f"GPT: {resto}", end="")
-                escribir_respuesta(modelo, tokenizador, resto, temperatura)
+                escribir_respuesta(modelo, tokenizador, resto, temperatura, "\n\n")
             else:
                 print("Falta el texto. Ejemplo: /sigue En un lugar\n")
         elif orden.startswith("/"):
             print("No conozco esa orden. Escribe /ayuda\n")
         else:
-            # En el libro, cada personaje habla en un párrafo que empieza con
-            # raya. Imitamos ese formato: tu frase, y una raya para que siga él.
-            conversacion += f"— {mensaje}\n\n—"
+            # En los textos que estudió, cada personaje empieza con una raya.
+            # Imitamos ese formato: tu frase, y una raya para que siga él.
+            conversacion += f"— {mensaje}{final}—"
             print("GPT: —", end="")
             conversacion += (
-                escribir_respuesta(modelo, tokenizador, conversacion, temperatura) + "\n\n"
+                escribir_respuesta(modelo, tokenizador, conversacion, temperatura, final)
+                + final
             )
 
 

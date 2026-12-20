@@ -62,6 +62,9 @@ Comandos desde la raíz, en PowerShell (no hace falta activar el entorno):
 .\.venv\Scripts\python.exe proyecto2_minigpt\comprobar_modelo.py       # ejecutar tras cambiar modelo.py (10 s)
 .\.venv\Scripts\python.exe proyecto2_minigpt\entrenar.py               # entrenar el GPT (35 min); si se corta, reanuda solo
 .\.venv\Scripts\python.exe proyecto2_minigpt\chat.py                   # hablar con el GPT (necesita checkpoints/mejor.pt)
+.\.venv\Scripts\python.exe proyecto2_minigpt\datos_charla.py          # bajar (300 MB) y preparar los datos para charlar
+.\.venv\Scripts\python.exe proyecto2_minigpt\entrenar_charla.py       # GPT que charla (toda la noche); reanuda solo
+.\.venv\Scripts\python.exe proyecto2_minigpt\chat.py moderno          # hablar con ese modelo
 ```
 
 Al añadir una librería, fijar su versión en `requirements.txt`. Instalar cada una solo cuando el paso la necesite.
@@ -82,6 +85,8 @@ La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo neg
 
 `entrenar.py` guarda en `checkpoints/` (fuera de Git) `ultimo.pt`, para reanudar, y `mejor.pt`, el de menor pérdida de validación y el que hay que usar para generar. La validación es el último 10 % del libro. Reanudar da exactamente el mismo modelo que no parar. `chat.py` imita los diálogos del libro: cada frase es un párrafo que empieza con "— ", y la respuesta termina en la primera línea en blanco.
 
+**GPT que charla** (ampliación del Proyecto 2): `datos_charla.py` prepara cuentos sencillos, diálogos cotidianos y las frases de `charlas_propias.py`. `entrenar_charla.py` estudia primero los cuentos (`checkpoints/cuentos/`) y luego las conversaciones (`checkpoints/charla/`). Usa otro tokenizador y otra configuración (vocabulario 2.048, contexto 256), así que sus modelos no son compatibles con los del Quijote. `SUMAS_RESERVADAS` no se enseñan nunca: sirven para ver si suma o memoriza. Los entrenamientos largos los lanza el usuario a mano.
+
 ## Progreso
 
 - [x] Configuración del proyecto (venv, Git, CLAUDE.md, NumPy)
@@ -92,6 +97,7 @@ La red espera filas de 784 números entre 0 y 1, con trazo claro sobre fondo neg
 - [x] Proyecto 2, Paso 2: Transformer (3.716.608 parámetros; se mantiene la configuración base)
 - [x] Proyecto 2, Paso 3: Entrenamiento (2.000 pasos; pérdida de validación 3,172)
 - [x] Proyecto 2, Paso 4: Generación y chat
+- [ ] Ampliación del Proyecto 2: GPT que charla (scripts listos y probados en miniatura; falta que el usuario lance el entrenamiento)
 - [ ] Proyecto 3, Paso 1: Descargar los textos
 - [ ] Proyecto 3, Paso 2: Alinear versículos
 - [ ] Proyecto 3, Paso 3: Limpiar el hebreo

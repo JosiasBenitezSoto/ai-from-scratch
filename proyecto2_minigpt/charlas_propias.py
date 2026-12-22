@@ -1,14 +1,17 @@
 """Charlas escritas para este proyecto: saludos, preguntas típicas y sumas.
 
 Cada tema tiene varias formas de decir lo mismo. Al combinarlas al azar salen
-miles de conversaciones distintas con pocas frases escritas a mano.
+miles de conversaciones distintas con pocas frases escritas a mano. Además, lo
+que dice la persona se escribe a veces como en un chat de verdad: en minúscula,
+sin tildes o sin signos, para que el GPT lo entienda igual.
 """
 
 import random
 
 # (lo que puede decir la persona, lo que puede responder el GPT)
 SALUDOS = [
-    (["Hola", "Hola!", "¡Hola!", "Hola?", "hola", "Buenas", "Holaa", "Hola, ¿qué tal?", "¿Qué tal?"],
+    (["Hola", "Hola!", "¡Hola!", "Hola?", "hola", "Buenas", "Holaa", "Hola, ¿qué tal?", "¿Qué tal?",
+      "q tal", "Holi", "Wenas", "Ola", "Hey"],
      ["¡Hola! ¿Cómo estás?", "¡Hola! ¿Qué tal tu día?", "¡Hola! Me alegra verte.", "¡Hola! ¿De qué quieres hablar?"]),
     (["Buenos días", "buenos dias", "¡Buenos días!"],
      ["¡Buenos días! ¿Dormiste bien?", "¡Buenos días! ¿Qué planes tienes hoy?"]),
@@ -38,6 +41,8 @@ TEMAS = [
      ["¡Qué bien! ¿Qué música te gusta más?", "La música alegra el día. ¿Cantas también?"]),
     (["Me gusta el fútbol", "Me gusta jugar al fútbol", "Me gustan los deportes"],
      ["¡Qué divertido! ¿Juegas con tus amigos?", "El deporte hace muy bien. ¿Cada cuánto juegas?"]),
+    (["Me gustan los videojuegos", "Me gusta jugar videojuegos", "Juego a la consola", "Me gusta jugar en el ordenador"],
+     ["¡Qué divertido! ¿A qué juego juegas más?", "Los videojuegos son entretenidos. ¿Juegas solo o con amigos?"]),
     (["Tengo hambre", "tengo hambre", "Quiero comer algo"],
      ["¿Qué te gustaría comer?", "Prepárate algo rico. ¿Te gusta cocinar?"]),
     (["Tengo sueño", "Estoy cansado", "Estoy cansada", "Estoy muy cansado"],
@@ -67,9 +72,31 @@ DESPEDIDAS = [
 SUMAS_RESERVADAS = {(3, 8), (6, 7), (9, 4), (5, 8), (7, 2), (4, 4), (10, 6)}
 
 
+SIN_TILDES = str.maketrans("áéíóúÁÉÍÓÚü", "aeiouAEIOUu")
+
+
+def como_en_un_chat(frase, azar):
+    """Escribe la frase como se suele hacer deprisa en un chat.
+
+    Cada cambio se hace o no al azar, así salen todas las mezclas:
+    "¿Cómo estás?" -> "¿cómo estás?", "Como estas", "como estas"...
+    """
+    if azar.random() < 0.4:
+        return frase  # a veces se queda tal cual, bien escrita
+    if azar.random() < 0.6:
+        frase = frase.lower()
+    if azar.random() < 0.6:
+        frase = frase.translate(SIN_TILDES)
+    if azar.random() < 0.6:
+        frase = frase.replace("¿", "").replace("¡", "")
+    if azar.random() < 0.3:
+        frase = frase.rstrip("?!.")
+    return frase or "?"
+
+
 def intercambio(tema, azar):
     preguntas, respuestas = tema
-    return [azar.choice(preguntas), azar.choice(respuestas)]
+    return [como_en_un_chat(azar.choice(preguntas), azar), azar.choice(respuestas)]
 
 
 def suma(azar):
@@ -77,11 +104,16 @@ def suma(azar):
         a, b = azar.randint(0, 10), azar.randint(0, 10)
         if (a, b) not in SUMAS_RESERVADAS:
             break
-    forma = azar.choice(["{}+{}", "{} + {}", "¿Cuánto es {}+{}?", "¿Cuánto es {} más {}?", "cuanto es {}+{}"])
+    forma = azar.choice([
+        "{}+{}", "{} + {}", "{} más {}", "¿Cuánto es {}+{}?", "¿Cuánto es {} más {}?",
+        "¿Cuánto son {} más {}?", "¿Cuánto da {}+{}?", "Suma {} y {}",
+    ])
     respuesta = azar.choice(["Son {}.", "Es {}.", "{} más {} son {}."])
     if respuesta.startswith("{"):
-        return [forma.format(a, b), respuesta.format(a, b, a + b)]
-    return [forma.format(a, b), respuesta.format(a + b)]
+        respuesta = respuesta.format(a, b, a + b)
+    else:
+        respuesta = respuesta.format(a + b)
+    return [como_en_un_chat(forma.format(a, b), azar), respuesta]
 
 
 def crear_charlas(cantidad, semilla=0):
@@ -98,5 +130,22 @@ def crear_charlas(cantidad, semilla=0):
                 charla += suma(azar)
         if azar.random() < 0.4:
             charla += intercambio(azar.choice(DESPEDIDAS), azar)
+        charlas.append(charla)
+    return charlas
+
+
+def crear_charlas_de_sumas(cantidad, semilla=1):
+    """Charlas cortas casi solo de sumas, para practicarlas mucho más."""
+    azar = random.Random(semilla)
+    gracias = next(tema for tema in TEMAS if "Gracias" in tema[0])
+    charlas = []
+    for _ in range(cantidad):
+        charla = []
+        if azar.random() < 0.3:
+            charla += intercambio(azar.choice(SALUDOS), azar)
+        for _ in range(azar.randint(1, 3)):
+            charla += suma(azar)
+        if azar.random() < 0.2:
+            charla += intercambio(gracias, azar)
         charlas.append(charla)
     return charlas

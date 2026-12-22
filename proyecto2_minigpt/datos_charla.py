@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from charlas_propias import crear_charlas
+from charlas_propias import crear_charlas, crear_charlas_de_sumas
 from tokenizador import Tokenizador
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -27,7 +27,8 @@ CARPETA_CHARLA = RAIZ / "checkpoints" / "charla"
 
 VOCABULARIO = 2048
 FIN = 0  # token que marca el final de un cuento o de una charla
-CHARLAS_PROPIAS = 3000
+CHARLAS_PROPIAS = 6000
+CHARLAS_DE_SUMAS = 12000
 
 HF = "https://huggingface.co/datasets"
 CUENTOS = f"{HF}/robrenaud/multilingual_tinystories/resolve/785db5c10f23ba13893cbe692943d656170dadb8"
@@ -102,26 +103,39 @@ def codificar_todo(tokenizador, textos):
 
 
 def preparar():
+    """Prepara todo lo que falte. Las charlas se rehacen siempre.
+
+    El tokenizador y los cuentos solo se crean la primera vez: si cambiaran,
+    el modelo de cuentos ya entrenado dejaría de servir, porque cada número
+    de token pasaría a significar otra cosa.
+    """
     descargar()
     cuentos, dialogos = leer_cuentos(), leer_dialogos()
     propias = [formato(c) for c in crear_charlas(CHARLAS_PROPIAS)]
+    sumas = [formato(c) for c in crear_charlas_de_sumas(CHARLAS_DE_SUMAS)]
 
     # Se aparta una parte que no estudia, para medir si aprende de verdad. Las
     # escenas van por orden alfabético, así las versiones de una misma escena
     # (fácil, media y difícil) caen casi siempre del mismo lado.
     dialogos = [formato(d) for d in dialogos]
     corte_d, corte_c = int(len(dialogos) * 0.9), int(len(cuentos) * 0.99)
-    print(f"{len(cuentos):,} cuentos, {len(dialogos):,} diálogos y {len(propias):,} charlas propias")
+    print(f"{len(cuentos):,} cuentos, {len(dialogos):,} diálogos, {len(propias):,} charlas propias"
+          f" y {len(sumas):,} charlas de sumas")
 
-    print("Entrenando el tokenizador nuevo...")
-    tokenizador = Tokenizador()
-    tokenizador.entrenar("\n".join(cuentos[:6000] + dialogos[:corte_d] + propias[:500]), VOCABULARIO)
-    tokenizador.guardar(TOKENIZADOR)
+    if TOKENIZADOR.exists():
+        print("Uso el tokenizador que ya existe.")
+        tokenizador = Tokenizador.cargar(TOKENIZADOR)
+    else:
+        print("Entrenando el tokenizador nuevo...")
+        tokenizador = Tokenizador()
+        tokenizador.entrenar("\n".join(cuentos[:6000] + dialogos[:corte_d] + propias[:500]), VOCABULARIO)
+        tokenizador.guardar(TOKENIZADOR)
 
-    np.save(DATOS / "cuentos_estudio.npy", codificar_todo(tokenizador, cuentos[:corte_c]))
-    np.save(DATOS / "cuentos_validacion.npy", codificar_todo(tokenizador, cuentos[corte_c:]))
+    if not (DATOS / "cuentos_estudio.npy").exists():
+        np.save(DATOS / "cuentos_estudio.npy", codificar_todo(tokenizador, cuentos[:corte_c]))
+        np.save(DATOS / "cuentos_validacion.npy", codificar_todo(tokenizador, cuentos[corte_c:]))
     # En la segunda etapa se mezclan algunos cuentos para que no los olvide.
-    charla = dialogos[:corte_d] * 2 + propias + cuentos[:600]
+    charla = dialogos[:corte_d] * 2 + propias + sumas + cuentos[:600]
     orden = np.random.default_rng(0).permutation(len(charla))
     np.save(DATOS / "charla_estudio.npy", codificar_todo(tokenizador, [charla[i] for i in orden]))
     np.save(DATOS / "charla_validacion.npy", codificar_todo(tokenizador, dialogos[corte_d:]))

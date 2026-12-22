@@ -20,7 +20,7 @@ from tokenizador import Tokenizador
 CONFIG = Config(vocabulario=VOCABULARIO, contexto=256)
 LOTE = 16  # 16 trozos de 256 tokens: lo mismo que 32 de 128
 PASOS_CUENTOS = 28000
-PASOS_CHARLA = 800
+PASOS_CHARLA = 1500  # más pasos porque ahora hay el doble de charlas
 
 
 def cargar(nombre):

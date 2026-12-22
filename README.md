@@ -12,7 +12,7 @@ Todo se entrena en un portátil normal, **sin tarjeta gráfica dedicada**.
 |---|---|---|---|
 | 1 | **Reconocedor de dígitos** | Dibujas un número y la red dice cuál es | ✅ 97,1 % de aciertos en MNIST |
 | 2 | **Mini GPT** | Escribe texto al estilo de *Don Quijote* | ✅ Funciona, con chat en consola |
-| 2b | **Un GPT que charla** | Conversa en español actual | ✅ Charla sencilla; no sabe sumar |
+| 2b | **Un GPT que charla** | Conversa en español actual | ✅ Charla sencilla y casi suma (75 de 114) |
 | 3 | **Traductor de hebreo bíblico** | Del hebreo al español | 📋 Planeado |
 
 ---
@@ -78,6 +78,29 @@ Y conversa:
 
 **El experimento de las sumas salió mal, y eso también enseña.** Le enseñamos sumas del 0 al 10 y escondimos siete. Respondió "Son 7." a casi todo: acertó 8 de las 114 que vio y 0 de las 7 escondidas. **No memorizó ni aprendió a sumar: solo aprendió cómo suena una respuesta.** Cada suma apareció apenas unas pocas veces, perdida entre miles de frases.
 
+**Segundo intento: arreglar y sumar.** Al charlar con él aparecieron dos fallos. Si escribía "hola" o "como estas", en minúscula y sin tildes, respondía cualquier cosa. El motivo está en el tokenizador: "Hola" es un solo token muy conocido, pero "hola" se parte en `h` + `ola`, y "como estas" en cinco trozos que casi nunca había visto juntos. El otro fallo eran las sumas.
+
+Repetí solo la etapa de conversación (30 minutos), sin tocar las 6 horas de cuentos ni el tokenizador, con dos cambios en los datos:
+
+1. Lo que dice la persona se escribe a veces como en un chat de verdad: en minúscula, sin tildes o sin signos ("¿Cómo estás?" → "como estas").
+2. 12.000 charlas cortas solo de sumas, con las mismas siete siempre escondidas.
+
+El examen elige siempre la palabra más probable, para comparar los dos modelos con justicia:
+
+| Prueba | Antes | Después |
+|---|---|---|
+| Sumas que estudió | 9 de 114 | **75 de 114** |
+| Fallos que se pasan en 1 | 16 | 37 |
+| Fallos que se pasan en más de 1 | 89 | **2** |
+| Sumas escondidas | 0 de 7 | 1 de 7 (las otras 6, a 1 de distancia) |
+| "como estas" | "¡Hola! ¿Cómo estás?" | "¡Muy bien! ¿Y qué hiciste hoy?" |
+| "hola", 20 veces con azar como en el chat | 6 saludos; el resto, "¡Me alegra hacerte reír!" y otras | **19 saludos** |
+| "q tal", 20 veces con azar | 8 saludos | **20 saludos** |
+
+**Ahora calcula "a ojo".** Acierta siempre lo fácil, sumar 0 o sumar 10, porque basta con copiar una cifra. En lo demás casi siempre da el número correcto o el de al lado. Con las escondidas pasa igual: para 3 + 8 dice 12 y para 6 + 7 dice 14. Ha aprendido una idea del tamaño del resultado, pero no la regla exacta de sumar.
+
+Lo que no arregló: "me gusta el fortnite" sigue recibiendo una respuesta de deportes, porque nunca vio esa palabra.
+
 ## Proyecto 3: Traductor de hebreo bíblico a español
 
 El siguiente reto, con un modelo *encoder-decoder*: una parte lee el versículo hebreo y la otra escribe en español.
@@ -123,6 +146,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe proyecto2_minigpt\datos_charla.py
 .\.venv\Scripts\python.exe proyecto2_minigpt\entrenar_charla.py
 .\.venv\Scripts\python.exe proyecto2_minigpt\chat.py moderno
+.\.venv\Scripts\python.exe proyecto2_minigpt\probar_charla.py    # examen de sumas y de escritura
 ```
 
 ### Por dónde leer el código

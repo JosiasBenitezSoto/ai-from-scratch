@@ -13,7 +13,7 @@ Todo se entrena en un portátil normal, **sin tarjeta gráfica dedicada**.
 | 1 | **Reconocedor de dígitos** | Dibujas un número y la red dice cuál es | ✅ 97,1 % de aciertos en MNIST |
 | 2 | **Mini GPT** | Escribe texto al estilo de *Don Quijote* | ✅ Funciona, con chat en consola |
 | 2b | **Un GPT que charla** | Conversa en español actual | ✅ Charla sencilla y casi suma (75 de 114) |
-| 3 | **Traductor de hebreo bíblico** | Del hebreo al español | 📋 Planeado |
+| 3 | **Traductor de hebreo bíblico** | Del hebreo al español | 🔨 Paso 1 de 6: textos reunidos |
 
 ---
 
@@ -114,6 +114,18 @@ El siguiente reto, con un modelo *encoder-decoder*: una parte lee el versículo 
 
 Solo se usarán textos libres de derechos. Será un ejercicio de aprendizaje, **no una traducción fiable para estudiar la Biblia**.
 
+### Paso 1: los textos
+
+[`textos.py`](proyecto3_traductor/textos.py) descarga los dos textos (33 MB, en 5 segundos) y los deja en el mismo formato: una línea por versículo, con libro, capítulo, número y texto.
+
+> **Génesis 1:1**
+> בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃
+> EN el principio crió Dios los cielos y la tierra.
+
+Leer el hebreo tuvo sus trucos. Cada palabra viene partida en trozos (`בְּ/רֵאשִׁית`, "en" + "principio") y hay que unirlos. Además, a veces el texto escrito (*ketiv*) dice una cosa y la tradición manda leer otra (*qere*). Uso el *qere*, que es lo que siguen las traducciones.
+
+**Las cuentas no cuadran: 23.213 versículos en hebreo y 23.129 en español.** Coinciden 27 de los 39 libros. La mayor diferencia está en los Salmos (2.527 frente a 2.461): en hebreo, el título de muchos salmos ("Salmo de David") es el versículo 1, y la Reina-Valera lo pega al primer versículo. En otros libros el mismo texto lleva otro número: el versículo que en hebreo es Génesis 32:1, en la Reina-Valera es 31:55. Ordenar esto es el Paso 2.
+
 ---
 
 ## Pruébalo
@@ -169,3 +181,5 @@ Los comentarios están en español y pensados para quien lo ve por primera vez.
 - **Don Quijote:** [Project Gutenberg](https://www.gutenberg.org/ebooks/2000).
 - **Cuentos:** [multilingual_tinystories](https://huggingface.co/datasets/robrenaud/multilingual_tinystories), de robrenaud (Apache 2.0).
 - **Diálogos:** [Everyday English Conversations](https://huggingface.co/datasets/lin-says/everyday-english-conversations), de Lin Says (CC BY 4.0).
+- **Hebreo:** Westminster Leningrad Codex (dominio público), en los archivos del [Open Scriptures Hebrew Bible Project](https://github.com/openscriptures/morphhb). Su análisis de cada palabra tiene licencia CC BY 4.0.
+- **Español:** Reina-Valera 1909 (dominio público), de [eBible.org](https://ebible.org/find/details.php?id=spaRV1909).
